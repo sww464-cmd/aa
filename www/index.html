@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>달콤 키오스크</title>
+<meta name="claude:search" content="아이들을 위한 아이스크림 가게 키오스크 주문 놀이입니다. 먹고 가기와 포장 선택, 메뉴 담기, 장바구니 확인, 카드와 현금과 QR 결제, 거스름돈과 영수증까지 실제 키오스크 흐름을 따라 해 봅니다. 미션 모드에서는 주문서대로 주문합니다. 토스 앱처럼 큼직한 파란색 디자인의 역할놀이 앱입니다.">
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--text:#191f28;--sub:#6b7684;--blue:#3182f6;--blue-d:#1b64da;--ok:#12b76a;--no:#f04452;--line:#e5e8eb;--soft:#e8f3ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101113;--card:#1c1d21;--text:#f2f4f6;--sub:#9ea4ae;--line:#2c2e33;--soft:#17263b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101113;--card:#1c1d21;--text:#f2f4f6;--sub:#9ea4ae;--line:#2c2e33;--soft:#17263b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column;padding:16px 16px 20px;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px}
+header button{border:0;background:none;color:var(--sub);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:6px}
+h1{font-size:28px;line-height:1.35;margin:4px 0;letter-spacing:-.5px}
+.sub{color:var(--sub);font-size:16px;margin:0}
+.card{background:var(--card);border-radius:22px;padding:18px}
+.btn{width:100%;border:0;border-radius:18px;padding:18px;font:inherit;font-size:19px;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.soft{background:var(--soft);color:var(--blue)}
+.btn:disabled{opacity:.4}
+.col{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:24px 0}
+.big{font-size:90px}
+.choice{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:22px;padding:30px 10px;font:inherit;font-size:21px;font-weight:800;cursor:pointer}
+.choice span{font-size:54px}
+.choice:active{border-color:var(--blue);background:var(--soft)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;border:0;border-radius:14px;padding:12px 0;font:inherit;font-size:16px;font-weight:700;background:var(--line);color:var(--sub);cursor:pointer}
+.tab.on{background:var(--blue);color:#fff}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{position:relative;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;padding:16px 6px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.item:active{transform:scale(.96);border-color:var(--blue)}
+.item .e{font-size:44px}
+.item small{color:var(--sub);font-size:15px;font-weight:700}
+.badge{position:absolute;top:8px;right:8px;background:var(--blue);color:#fff;border-radius:99px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0 6px}
+.mission{background:#fff4d6;color:#5b4300;border-radius:16px;padding:12px 14px;font-size:16px;font-weight:700;line-height:1.5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mission{background:#3a2f10;color:#ffe08a}}
+.bar{position:sticky;bottom:0;padding-top:6px;background:linear-gradient(transparent,var(--bg) 25%)}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:17px}
+.line:last-child{border:0}
+.line .n{flex:1}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--blue);font-size:22px;font-weight:800;cursor:pointer}
+.total{display:flex;justify-content:space-between;font-size:22px;font-weight:800;padding-top:12px}
+.msg{text-align:center;font-weight:700;font-size:17px;min-height:24px;color:var(--no)}
+.msg.ok{color:var(--ok)}
+.pay{display:grid;grid-template-columns:1fr;gap:10px}
+.bills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bill{border:0;border-radius:16px;padding:18px 0;font:inherit;font-size:20px;font-weight:800;background:#e4f5e9;color:#0b7a3b;cursor:pointer}
+.bill:active{transform:scale(.96)}
+.money{text-align:center;font-size:40px;font-weight:800;padding:6px 0}
+.receipt{background:var(--card);border-radius:12px;padding:18px;font-size:16px;font-weight:600;border:2px dashed var(--line)}
+.receipt .r{display:flex;justify-content:space-between;padding:3px 0}
+.receipt hr{border:0;border-top:2px dashed var(--line);margin:10px 0}
+.num{font-size:56px;font-weight:800;color:var(--blue);text-align:center}
+.spin{width:54px;height:54px;border:6px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s .8s linear infinite;margin:0 auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.fwrap{position:relative;width:220px;height:220px;margin:0 auto 14px;border-radius:50%;overflow:hidden;background:var(--soft)}
+.fwrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+.fph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px}
+.fring{position:absolute;inset:0;border-radius:50%;border:6px solid var(--blue)}
+.fring.scan{animation:bl .5s infinite alternate}
+.fring.ok{border-color:var(--ok)}
+.fring.err{border-color:var(--no)}
+.fline{position:absolute;left:0;right:0;top:0;height:4px;background:var(--blue);opacity:.85;display:none}
+.scan~.fline{display:block;animation:ln 1s linear infinite alternate}
+@keyframes ln{to{top:214px}}
+.fmsg{font-weight:700;font-size:16px;line-height:1.5;min-height:48px}
+.fmsg small{display:block;color:var(--sub);font-weight:600;font-size:14px}
+.stage{position:relative;height:330px;overflow:hidden;border-radius:22px;background:var(--card)}
+.rpanel{position:absolute;left:0;right:0;top:0;height:92px;background:#2b2f36;z-index:2;padding:10px}
+.rs{background:#0f1a12;color:#7dffb0;border-radius:10px;padding:8px;font-weight:700;font-size:15px;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
+.slot{position:absolute;left:24px;right:24px;bottom:10px;height:14px;background:#000;border-radius:7px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.led{width:8px;height:8px;border-radius:50%;background:#666;display:block}
+.led.blink{background:#ffb020;animation:bl .5s infinite alternate}
+.led.ok{background:#12b76a}
+.led.err{background:#f04452}
+@keyframes bl{to{opacity:.2}}
+.ccard{position:absolute;left:50%;margin-left:-100px;width:200px;height:110px;border-radius:14px;background:linear-gradient(135deg,#3182f6,#6aa9ff);color:#fff;padding:12px;touch-action:none;cursor:grab;z-index:1;user-select:none;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.ccard.glow{box-shadow:0 0 0 4px var(--ok)}
+.ccard .chip{display:block;width:34px;height:26px;border-radius:5px;background:#f5d77a}
+.ccard span{font-size:13px;letter-spacing:1px;opacity:.9}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+  var M=[
+    {id:'v',c:0,e:'🍦',n:'바닐라',p:1500},{id:'s',c:0,e:'🍓',n:'딸기',p:1500},
+    {id:'c',c:0,e:'🍫',n:'초코',p:2000},{id:'m',c:0,e:'🌿',n:'민트',p:2000},
+    {id:'k',c:1,e:'🍪',n:'초코칩',p:500},{id:'r',c:1,e:'🌈',n:'스프링클',p:500},{id:'g',c:1,e:'🥨',n:'과자',p:1000},
+    {id:'w',c:2,e:'💧',n:'물',p:500},{id:'u',c:2,e:'🥛',n:'우유',p:1000},{id:'j',c:2,e:'🧃',n:'주스',p:1500}
+  ];
+  var CATS=['아이스크림','토핑','음료'];
+  var S={scr:'start',mode:'free',where:'',tab:0,cart:{},mission:null,pay:'',ins:0,msg:'',order:0,change:0,stars:0};
+  var app=document.getElementById('app');
+  function won(n){return n.toLocaleString('ko-KR')+'원'}
+  function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+  function byId(id){return M.filter(function(m){return m.id===id})[0]}
+  function total(){var t=0;for(var k in S.cart)t+=byId(k).p*S.cart[k];return t}
+  function count(){var t=0;for(var k in S.cart)t+=S.cart[k];return t}
+  function go(s){stopCam();S.scr=s;S.msg='';render()}
+  function makeMission(){
+    var ids=M.map(function(m){return m.id}).sort(function(){return Math.random()-.5}).slice(0,rnd(2,3)),o={};
+    ids.forEach(function(i){o[i]=rnd(1,2)});S.mission=o;
+  }
+  function missionText(){
+    return Object.keys(S.mission).map(function(k){var m=byId(k);return m.e+' '+m.n+' '+S.mission[k]+'개'}).join(', ');
+  }
+  function missionOK(){
+    var a=Object.keys(S.mission),b=Object.keys(S.cart);
+    return a.length===b.length&&a.every(function(k){return S.cart[k]===S.mission[k]});
+  }
+  function head(back){
+    return '<header><span>🍦 달콤 아이스크림</span>'+(back?'<button data-a="back">← 이전</button>':'<span></span>')+'</header>';
+  }
+  function mBanner(){return S.mode==='mission'?'<div class="mission">📝 미션: '+missionText()+' 주문하기</div>':''}
+  function render(){
+    var h='',s=S.scr;
+    if(s==='start'){
+      h='<div class="hero"><div class="big">🍦</div><h1>달콤 아이스크림</h1><p class="sub">키오스크로 직접 주문해 봐요!</p></div>'+
+        '<div class="col"><button class="btn" data-a="free">🛒 자유롭게 주문하기</button><button class="btn soft" data-a="mis">📝 미션 놀이하기</button></div>';
+    }else if(s==='where'){
+      h=head(1)+mBanner()+'<h1>어디에서 드실래요?</h1><div class="row" style="flex:1;align-items:center"><button class="choice" data-a="where" data-v="매장">🪑<br>먹고 가기</button><button class="choice" data-a="where" data-v="포장">🛍️<br>포장하기</button></div>';
+    }else if(s==='menu'){
+      h=head(1)+mBanner()+'<div class="tabs">'+CATS.map(function(c,i){return '<button class="tab'+(S.tab===i?' on':'')+'" data-a="tab" data-v="'+i+'">'+c+'</button>'}).join('')+'</div><div class="menu">'+
+        M.filter(function(m){return m.c===S.tab}).map(function(m){
+          var q=S.cart[m.id]||0;
+          return '<button class="item" data-a="add" data-v="'+m.id+'">'+(q?'<span class="badge">'+q+'</span>':'')+'<span class="e">'+m.e+'</span>'+m.n+'<small>'+won(m.p)+'</small></button>';
+        }).join('')+'</div><div style="flex:1"></div><div class="bar"><button class="btn" data-a="cart"'+(count()?'':' disabled')+'>'+(count()?'장바구니 '+count()+'개 · '+won(total()):'메뉴를 골라 주세요')+'</button></div>';
+    }else if(s==='cart'){
+      h=head(1)+mBanner()+'<h1>주문 내역을 확인해요</h1><div class="card">'+
+        Object.keys(S.cart).map(function(k){var m=byId(k),q=S.cart[k];
+          return '<div class="line"><span style="font-size:30px">'+m.e+'</span><span class="n">'+m.n+'<br><small style="color:var(--sub)">'+won(m.p)+'</small></span><span class="qty"><button data-a="dec" data-v="'+k+'" aria-label="빼기">−</button><b>'+q+'</b><button data-a="inc" data-v="'+k+'" aria-label="더하기">+</button></span></div>'}).join('')+
+        '<div class="total"><span>총 금액</span><span style="color:var(--blue)">'+won(total())+'</span></div></div><div class="msg">'+S.msg+'</div><div style="flex:1"></div>'+
+        '<div class="row"><button class="btn soft" data-a="clear">모두 지우기</button><button class="btn" data-a="topay" style="flex:2">결제하기</button></div>';
+    }else if(s==='method'){
+      h=head(1)+'<h1>어떻게 결제할까요?</h1><div class="money">'+won(total())+'</div><div class="pay">'+
+        '<button class="choice" data-a="pm" data-v="card"><span>💳</span>카드</button>'+
+        '<button class="choice" data-a="pm" data-v="cash"><span>💵</span>현금</button>'+
+        '<button class="choice" data-a="pm" data-v="qr"><span>📱</span>QR 간편결제</button>'+
+        '<button class="choice" data-a="pm" data-v="face"><span>🙂</span>얼굴 결제</button></div>';
+    }else if(s==='card'){
+      h=head(1)+'<h1>카드를 넣어 주세요</h1><div class="money">'+won(total())+'</div><div class="stage"><div class="rpanel"><div class="rs" id="rs">카드를 넣어 주세요</div><div class="slot"><i class="led" id="led"></i></div></div><div class="ccard" id="cc" role="button" tabindex="0" aria-label="놀이 카드"><i class="chip"></i><b>놀이 카드</b><span>1234 •••• •••• ••••</span></div></div><p class="sub" id="hint" style="text-align:center">↑ 카드를 위로 밀어 넣어요 (눌러도 돼요)</p>';
+    }else if(s==='face'){
+      h=head(1)+'<h1>얼굴로 결제해요</h1><div class="money">'+won(total())+'</div><div class="card" style="text-align:center"><div class="fwrap"><video id="fv" autoplay playsinline muted></video><div class="fph" id="fph">🙂</div><div class="fring" id="fr"></div><div class="fline"></div></div><div class="fmsg" id="fm">카메라는 이 기기 안에서만 쓰여요. 사진이나 영상은 저장되거나 전송되지 않고, 누구인지 알아보는 기능도 없는 놀이용 화면이에요.</div></div><div style="flex:1"></div><div class="col" id="fb"><button class="btn" data-a="fcam">📷 카메라 켜기</button><button class="btn soft" data-a="fno">카메라 없이 해보기</button></div>';
+    }else if(s==='qr'){
+      var isC=s==='card';
+      h=head(1)+'<div class="hero"><div class="big">'+(isC?'💳':'📱')+'</div><h1>'+(isC?'카드를 넣어 주세요':'QR 코드를 대 주세요')+'</h1><p class="sub">'+won(total())+'</p></div><button class="btn" data-a="proc">'+(isC?'카드 넣기':'QR 스캔하기')+'</button>';
+    }else if(s==='wait'){
+      h='<div class="hero"><div class="spin"></div><h1>결제 중이에요…</h1><p class="sub">잠시만 기다려 주세요</p></div>';
+    }else if(s==='cash'){
+      var need=total()-S.ins;
+      h=head(1)+'<h1>돈을 넣어 주세요</h1><div class="card"><div class="line"><span class="n">내야 할 돈</span><b>'+won(total())+'</b></div><div class="line"><span class="n">넣은 돈</span><b>'+won(S.ins)+'</b></div><div class="line"><span class="n">'+(need>0?'더 필요해요':'거스름돈')+'</span><b style="color:'+(need>0?'var(--no)':'var(--ok)')+'">'+won(Math.abs(need))+'</b></div></div>'+
+        '<div class="bills">'+[500,1000,5000,10000].map(function(v){return '<button class="bill" data-a="bill" data-v="'+v+'">+ '+won(v)+'</button>'}).join('')+'</div><div style="flex:1"></div>'+
+        '<div class="row"><button class="btn soft" data-a="refund">돈 돌려받기</button><button class="btn" data-a="proc" style="flex:2"'+(need>0?' disabled':'')+'>결제하기</button></div>';
+    }else if(s==='done'){
+      var ok=S.mode==='mission'?'<div class="mission">⭐ 미션 성공! 별 '+S.stars+'개</div>':'';
+      h='<div class="hero" style="padding:8px 0"><div class="big" style="font-size:64px">✅</div><h1>주문이 끝났어요!</h1><div class="sub">주문번호</div><div class="num">'+S.order+'번</div></div>'+ok+
+        '<div class="receipt"><b>영수증</b> · '+S.where+'<hr>'+
+        Object.keys(S.cart).map(function(k){var m=byId(k);return '<div class="r"><span>'+m.n+' × '+S.cart[k]+'</span><span>'+won(m.p*S.cart[k])+'</span></div>'}).join('')+
+        '<hr><div class="r"><b>합계</b><b>'+won(total())+'</b></div><div class="r"><span>결제</span><span>'+({card:'카드',cash:'현금',qr:'QR 간편결제',face:'얼굴 결제'})[S.pay]+'</span></div>'+
+        (S.pay==='card'?'<div class="r"><span>카드번호</span><span>1234-••••-••••-••••</span></div><div class="r"><span>승인번호</span><span>'+S.apv+'</span></div>':'')+(S.pay==='cash'?'<div class="r"><span>받은 돈</span><span>'+won(S.ins)+'</span></div><div class="r"><b>거스름돈</b><b style="color:var(--ok)">'+won(S.change)+'</b></div>':'')+'</div>'+
+        '<div style="flex:1"></div><button class="btn" data-a="home">처음으로</button>';
+    }
+    app.innerHTML=h;
+    if(s==='card')setupCard();
+  }
+  var actx=null;
+  function beep(f,d){
+    try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx=actx||new C();
+      var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d/1000)}catch(e){}
+  }
+  function setupCard(){
+    var cc=document.getElementById('cc');if(!cc)return;
+    var rs=document.getElementById('rs'),led=document.getElementById('led'),hint=document.getElementById('hint');
+    var tok=S.ct=(S.ct||0)+1,st='ready',base=200,ins=22,top=base,sy=0,t0=0,mv=0,down=false,last=rs.textContent;
+    function pos(y,a){top=y;cc.style.transition=a?'top .35s,opacity .3s':'none';cc.style.top=y+'px'}
+    function say(t,c,h){last=t;rs.textContent=t;led.className='led '+(c||'');if(h!==undefined)hint.textContent=h}
+    function alive(){return S.scr==='card'&&S.ct===tok}
+    pos(base);
+    function insert(){
+      st='reading';pos(ins,true);beep(880,120);
+      say('카드를 읽고 있어요. 빼지 마세요!','blink','⚠️ 카드를 빼면 안 돼요');
+      setTimeout(function(){if(!alive())return;say('결제를 승인하는 중이에요…','blink');beep(660,120)},1300);
+      setTimeout(function(){if(!alive())return;st='remove';say('결제 완료! 카드를 빼 주세요','ok','↓ 카드를 아래로 당겨요 (눌러도 돼요)');beep(1040,380);cc.classList.add('glow')},2700);
+    }
+    function out(){
+      st='out';pos(base+60,true);cc.style.opacity='0';beep(780,160);
+      setTimeout(function(){if(!alive())return;S.order=rnd(1,99);S.apv=String(rnd(10000000,99999999));S.change=0;S.stars=3;go('done')},600);
+    }
+    function warn(){
+      rs.textContent='아직 카드를 빼면 안 돼요! ✋';led.className='led err';beep(300,200);
+      setTimeout(function(){if(alive()&&st==='reading'){rs.textContent=last;led.className='led blink'}},900);
+    }
+    cc.addEventListener('pointerdown',function(e){
+      if(st==='reading'){warn();return}
+      if(st==='out')return;
+      down=true;sy=e.clientY;t0=top;mv=0;try{cc.setPointerCapture(e.pointerId)}catch(x){}
+    });
+    cc.addEventListener('pointermove',function(e){
+      if(!down)return;var d=e.clientY-sy;mv=Math.max(mv,Math.abs(d));
+      var y=Math.min(base,Math.max(ins,t0+d));cc.style.transition='none';cc.style.top=y+'px';top=y;
+    });
+    function up(){
+      if(!down)return;down=false;
+      if(st==='ready'){if(mv<8||top<=140)insert();else pos(base,true)}
+      else if(st==='remove'){if(mv<8||top>=ins+50)out();else pos(ins,true)}
+    }
+    cc.addEventListener('pointerup',up);
+    cc.addEventListener('pointercancel',up);
+    cc.addEventListener('keydown',function(e){
+      if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();
+      if(st==='ready')insert();else if(st==='remove')out();else if(st==='reading')warn();
+    });
+  }
+  var stream=null,scanning=false,SCANBTN='<button class="btn" data-a="fscan">얼굴 스캔하기</button>';
+  function stopCam(){if(stream){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}stream=null}scanning=false}
+  function $q(i){return document.getElementById(i)}
+  function fmsg(t){var m=$q('fm');if(m)m.textContent=t}
+  function fbtn(h){var b=$q('fb');if(b)b.innerHTML=h}
+  function faceCam(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fmsg('이 기기에서는 카메라를 쓸 수 없어요. 카메라 없이 해볼까요?');return}
+    fmsg('카메라를 켜는 중이에요…');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}).then(function(s){
+      if(S.scr!=='face'){s.getTracks().forEach(function(t){t.stop()});return}
+      stream=s;var v=$q('fv');v.srcObject=s;v.style.display='block';$q('fph').style.display='none';
+      try{var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}
+      fmsg('동그라미 안에 얼굴을 맞춰 주세요 🙂');fbtn(SCANBTN);
+    }).catch(function(){fmsg('카메라를 켤 수 없었어요. 카메라 없이 해볼까요?')});
+  }
+  function faceScan(){
+    if(scanning)return;scanning=true;
+    var fr=$q('fr');fr.className='fring scan';fmsg('얼굴을 찾는 중이에요…');beep(880,100);
+    function fail(){if(S.scr!=='face')return;scanning=false;fr.className='fring err';fmsg('얼굴이 잘 안 보여요. 동그라미 안에 다시 맞춰 주세요!');beep(300,200)}
+    function pass(){
+      if(S.scr!=='face')return;fmsg('확인하는 중이에요…');
+      setTimeout(function(){
+        if(S.scr!=='face')return;fr.className='fring ok';fmsg('결제 완료! 😊');beep(1040,380);
+        setTimeout(function(){if(S.scr!=='face')return;S.order=rnd(1,99);S.change=0;S.stars=3;go('done')},800);
+      },800);
+    }
+    setTimeout(function(){
+      if(S.scr!=='face')return;
+      var v=$q('fv');
+      if(stream&&window.FaceDetector){
+        try{new window.FaceDetector({fastMode:true}).detect(v).then(function(f){if(f&&f.length)pass();else fail()}).catch(pass)}catch(e){pass()}
+      }else pass();
+    },1300);
+  }
+  var BACK={where:'start',menu:'where',cart:'menu',method:'cart',card:'method',qr:'method',face:'method',cash:'method'};
+  app.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]');if(!b)return;
+    var a=b.dataset.a,v=b.dataset.v;
+    if(a==='free'||a==='mis'){S.mode=a==='mis'?'mission':'free';S.cart={};S.ins=0;if(a==='mis')makeMission();go('where')}
+    else if(a==='back'){if(S.scr==='cash'&&S.ins){S.ins=0}go(BACK[S.scr])}
+    else if(a==='where'){S.where=v;S.tab=0;go('menu')}
+    else if(a==='tab'){S.tab=+v;render()}
+    else if(a==='add'){S.cart[v]=(S.cart[v]||0)+1;render()}
+    else if(a==='cart'){go('cart')}
+    else if(a==='inc'){S.cart[v]++;render()}
+    else if(a==='dec'){S.cart[v]--;if(S.cart[v]<=0)delete S.cart[v];if(!count())go('menu');else render()}
+    else if(a==='clear'){S.cart={};go('menu')}
+    else if(a==='topay'){
+      if(S.mode==='mission'&&!missionOK()){S.msg='미션과 달라요. 주문서를 다시 볼까요? 👀';render();return}
+      go('method');
+    }
+    else if(a==='pm'){S.pay=v;S.ins=0;go(v)}
+    else if(a==='bill'){S.ins+=+v;render()}
+    else if(a==='refund'){S.ins=0;render()}
+    else if(a==='fcam'){faceCam()}
+    else if(a==='fno'){fmsg('카메라 없이 놀이로 해볼게요! 🙂');fbtn(SCANBTN)}
+    else if(a==='fscan'){faceScan()}
+    else if(a==='proc'){
+      S.scr='wait';render();
+      setTimeout(function(){
+        S.order=rnd(1,99);S.change=S.pay==='cash'?S.ins-total():0;
+        S.stars=3;go('done');
+      },1300);
+    }
+    else if(a==='home'){S.cart={};S.ins=0;go('start')}
+  });
+  render();
+})();
+</script>
+</body>
+</html>
